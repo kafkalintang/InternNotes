@@ -18,7 +18,8 @@ import {
 } from "lucide-react";
 
 import NoteEditor from "@/components/notes/NoteEditor";
-
+import Sidebar from "@/components/Sidebar";
+import Header from "@/components/Header";
 interface Note {
   id: string;
   title: string;

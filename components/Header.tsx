@@ -6,11 +6,15 @@ import { Menu, Plus } from "lucide-react";
 interface HeaderProps {
   onMenuClick: () => void;
   onCreateNote: () => void;
+  title?: string;
+  subtitle?: string;
 }
 
 export default function Header({
   onMenuClick,
   onCreateNote,
+  title = "Dashboard",
+  subtitle = "Your personal internship workspace",
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 flex h-20
@@ -28,10 +32,11 @@ export default function Header({
 
         <div>
           <h2 className="text-lg font-semibold text-slate-800">
-            Dashboard
+            {title}
           </h2>
+
           <p className="hidden text-xs text-slate-400 sm:block">
-            Your personal internship workspace
+            {subtitle}
           </p>
         </div>
       </div>
