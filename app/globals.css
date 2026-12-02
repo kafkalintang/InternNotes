@@ -81,3 +81,199 @@ button {
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+/* ========================================
+   INTERNNOTES - RICH TEXT EDITOR
+======================================== */
+
+.note-editor-content {
+  min-height: 380px;
+  outline: none;
+  color: #334155;
+  font-size: 14px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.note-editor-content:focus {
+  outline: none;
+}
+
+.note-editor-content p {
+  margin-bottom: 12px;
+}
+
+.note-editor-content h1 {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-top: 24px;
+  margin-bottom: 14px;
+  color: #1e293b;
+}
+
+.note-editor-content h2 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.5;
+  margin-top: 20px;
+  margin-bottom: 12px;
+  color: #1e293b;
+}
+
+.note-editor-content h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-top: 18px;
+  margin-bottom: 10px;
+  color: #334155;
+}
+
+.note-editor-content ul,
+.note-editor-content ol {
+  padding-left: 26px;
+  margin-bottom: 16px;
+}
+
+.note-editor-content ul {
+  list-style-type: disc;
+}
+
+.note-editor-content ol {
+  list-style-type: decimal;
+}
+
+.note-editor-content li {
+  padding-left: 4px;
+  margin-bottom: 5px;
+}
+
+.note-editor-content blockquote {
+  border-left: 4px solid #38bdf8;
+  padding: 10px 16px;
+  margin: 18px 0;
+  background: #f0f9ff;
+  color: #475569;
+  border-radius: 0 10px 10px 0;
+}
+
+.note-editor-content pre {
+  background: #172033;
+  color: #e2e8f0;
+  border-radius: 12px;
+  padding: 18px;
+  margin: 16px 0;
+  overflow-x: auto;
+  font-family: Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.note-editor-content code {
+  background: #eff6ff;
+  color: #0369a1;
+  padding: 2px 5px;
+  border-radius: 5px;
+  font-family: Consolas, monospace;
+  font-size: 13px;
+}
+
+.note-editor-content pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+.note-editor-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: 500px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin: 18px 0;
+}
+
+.note-editor-content table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: 20px 0;
+  overflow: hidden;
+}
+
+.note-editor-content th,
+.note-editor-content td {
+  border: 1px solid #e2e8f0;
+  padding: 11px 13px;
+  min-width: 80px;
+  text-align: left;
+  vertical-align: top;
+  position: relative;
+}
+
+.note-editor-content th {
+  background: #f0f9ff;
+  font-weight: 600;
+  color: #0369a1;
+}
+
+.note-editor-content td {
+  background: white;
+}
+
+.note-editor-content .selectedCell {
+  background: #e0f2fe;
+}
+
+.note-editor-content .column-resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: -2px;
+  right: -2px;
+  width: 4px;
+  background: #38bdf8;
+  pointer-events: none;
+}
+
+.note-editor-content .tableWrapper {
+  overflow-x: auto;
+  margin: 18px 0;
+}
+
+.note-editor-content hr {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 22px 0;
+}
+
+.note-editor-content mark {
+  border-radius: 3px;
+  padding: 1px 2px;
+}
+
+.note-editor-content p.is-editor-empty:first-child::before {
+  color: #94a3b8;
+  content: "Start writing your notes...";
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .note-editor-content {
+    font-size: 13px;
+  }
+
+  .note-editor-content h1 {
+    font-size: 23px;
+  }
+
+  .note-editor-content h2 {
+    font-size: 19px;
+  }
+
+  .note-editor-content table {
+    min-width: 450px;
+  }
+}
