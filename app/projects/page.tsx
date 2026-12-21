@@ -11,15 +11,16 @@ import {
   Trash2,
   X,
   Check,
-  CircleDot,
   Clock3,
   CheckCircle2,
-  MoreHorizontal,
-  ArrowUpRight,
+  CircleDot,
   Flag,
   LayoutGrid,
   List,
 } from "lucide-react";
+
+import Sidebar from "@/components/Sidebar";
+import Header from "@/components/Header";
 
 type ProjectStatus = "Planning" | "In Progress" | "Completed";
 type Priority = "Low" | "Medium" | "High";
@@ -41,7 +42,8 @@ const initialProjects: Project[] = [
   {
     id: "1",
     name: "InternNotes",
-    description: "Aplikasi pencatatan aktivitas, dokumentasi, dan pekerjaan selama masa internship.",
+    description:
+      "Aplikasi pencatatan aktivitas, dokumentasi, dan pekerjaan selama masa internship.",
     status: "In Progress",
     priority: "High",
     deadline: "2026-12-30",
@@ -51,7 +53,8 @@ const initialProjects: Project[] = [
   {
     id: "2",
     name: "WebP4M",
-    description: "Pengembangan sistem pengelolaan program fasilitasi dan penjaminan mutu.",
+    description:
+      "Pengembangan sistem pengelolaan program fasilitasi dan penjaminan mutu.",
     status: "In Progress",
     priority: "High",
     deadline: "2027-01-15",
@@ -61,7 +64,8 @@ const initialProjects: Project[] = [
   {
     id: "3",
     name: "Requify",
-    description: "Pengembangan aplikasi analisis requirement berbasis kecerdasan buatan.",
+    description:
+      "Pengembangan aplikasi analisis requirement berbasis kecerdasan buatan.",
     status: "Planning",
     priority: "Medium",
     deadline: "2027-05-20",
@@ -90,6 +94,8 @@ function formatDate(date: string) {
 }
 
 export default function ProjectsPage() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   const [projects, setProjects] = useState<Project[]>([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
@@ -104,7 +110,9 @@ export default function ProjectsPage() {
 
     if (saved) {
       try {
-        setProjects(JSON.parse(saved));
+        const parsed = JSON.parse(saved);
+
+        setProjects(Array.isArray(parsed) ? parsed : initialProjects);
       } catch {
         setProjects(initialProjects);
       }
@@ -153,6 +161,7 @@ export default function ProjectsPage() {
 
   function openEditModal(project: Project) {
     setEditingId(project.id);
+
     setForm({
       name: project.name,
       description: project.description,
@@ -161,6 +170,7 @@ export default function ProjectsPage() {
       deadline: project.deadline,
       progress: project.progress,
     });
+
     setShowModal(true);
   }
 
@@ -221,281 +231,326 @@ export default function ProjectsPage() {
 
   if (!loaded) {
     return (
-      <div className="p-8 text-slate-500">
-        Loading projects...
+      <div className="flex min-h-screen bg-slate-50">
+        <Sidebar
+          mobileOpen={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+        />
+
+        <div className="min-w-0 flex-1">
+          <Header
+            onMenuClick={() => setMobileOpen(true)}
+            onCreateNote={() => {
+              window.dispatchEvent(
+                new Event("internnotes-create-note")
+              );
+            }}
+          />
+          <div className="p-8 text-slate-500">
+            Loading projects...
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] px-5 py-8 md:px-9">
+    <div className="flex min-h-screen bg-slate-50">
+      {/* SIDEBAR */}
+      <Sidebar
+        mobileOpen={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+      />
 
-      {/* HEADER */}
-      <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-        <div>
-          <div className="mb-2 flex items-center gap-2 text-sm text-slate-400">
-            <FolderKanban size={16} />
-            Workspace
-            <span>/</span>
-            Projects
-          </div>
+      {/* MAIN CONTENT */}
+      <div className="min-w-0 flex-1">
+        {/* HEADER */}
+        <Header
+          onMenuClick={() => setMobileOpen(true)}
+          onCreateNote={() => {
+            window.dispatchEvent(
+              new Event("internnotes-create-note")
+            );
+          }}
+        />
 
-          <h1 className="text-3xl font-bold tracking-tight text-slate-800">
-            Projects
-          </h1>
+        <main className="min-h-screen bg-[#f8fafc] px-5 py-8 md:px-9">
 
-          <p className="mt-2 text-sm text-slate-500">
-            Organize your work and keep track of every project.
-          </p>
-        </div>
-
-        <button
-          onClick={openAddModal}
-          className="flex items-center justify-center gap-2 rounded-xl bg-sky-500 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-600"
-        >
-          <Plus size={18} />
-          New Project
-        </button>
-      </div>
-
-      {/* STATISTICS */}
-      <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-
-        {[
-          {
-            label: "Total Projects",
-            value: total,
-            icon: FolderKanban,
-            color: "bg-sky-50 text-sky-600",
-          },
-          {
-            label: "In Progress",
-            value: ongoing,
-            icon: Clock3,
-            color: "bg-blue-50 text-blue-600",
-          },
-          {
-            label: "Planning",
-            value: planning,
-            icon: CircleDot,
-            color: "bg-amber-50 text-amber-600",
-          },
-          {
-            label: "Completed",
-            value: completed,
-            icon: CheckCircle2,
-            color: "bg-emerald-50 text-emerald-600",
-          },
-        ].map((item) => {
-          const Icon = item.icon;
-
-          return (
-            <div
-              key={item.label}
-              className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm"
-            >
-              <div className="flex items-center justify-between">
-                <div className={`rounded-xl p-3 ${item.color}`}>
-                  <Icon size={20} />
-                </div>
+          {/* PAGE HEADER */}
+          <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+            <div>
+              <div className="mb-2 flex items-center gap-2 text-sm text-slate-400">
+                <FolderKanban size={16} />
+                Workspace
+                <span>/</span>
+                Projects
               </div>
 
-              <p className="mt-5 text-2xl font-bold text-slate-800">
-                {item.value}
+              <h1 className="text-3xl font-bold tracking-tight text-slate-800">
+                Projects
+              </h1>
+
+              <p className="mt-2 text-sm text-slate-500">
+                Organize your work and keep track of every project.
               </p>
-
-              <p className="mt-1 text-sm text-slate-500">
-                {item.label}
-              </p>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* PROJECT SECTION */}
-      <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm md:p-6">
-
-        <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-          <div>
-            <h2 className="text-lg font-bold text-slate-800">
-              All Projects
-            </h2>
-            <p className="mt-1 text-sm text-slate-400">
-              Manage and monitor your ongoing work.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <div className="relative">
-              <Search
-                size={17}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-              />
-
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search projects..."
-                className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-sky-400 sm:w-56"
-              />
             </div>
 
-            <div className="flex rounded-xl border border-slate-200 p-1">
-              <button
-                onClick={() => setView("grid")}
-                className={`rounded-lg p-2 ${
-                  view === "grid"
-                    ? "bg-sky-50 text-sky-600"
-                    : "text-slate-400"
-                }`}
-                title="Grid view"
-              >
-                <LayoutGrid size={18} />
-              </button>
-
-              <button
-                onClick={() => setView("list")}
-                className={`rounded-lg p-2 ${
-                  view === "list"
-                    ? "bg-sky-50 text-sky-600"
-                    : "text-slate-400"
-                }`}
-                title="List view"
-              >
-                <List size={18} />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* FILTER */}
-        <div className="mb-6 flex flex-wrap gap-2">
-          {["All", "Planning", "In Progress", "Completed"].map((item) => (
             <button
-              key={item}
-              onClick={() => setFilter(item)}
-              className={`rounded-lg px-4 py-2 text-xs font-semibold transition ${
-                filter === item
-                  ? "bg-sky-500 text-white"
-                  : "bg-slate-50 text-slate-500 hover:bg-slate-100"
-              }`}
+              onClick={openAddModal}
+              className="flex items-center justify-center gap-2 rounded-xl bg-sky-500 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-600"
             >
-              {item}
+              <Plus size={18} />
+              New Project
             </button>
-          ))}
-        </div>
-
-        {/* PROJECT CARDS */}
-        {filteredProjects.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 py-16 text-center">
-            <FolderKanban
-              size={35}
-              className="mx-auto mb-3 text-slate-300"
-            />
-
-            <h3 className="font-semibold text-slate-700">
-              No projects found
-            </h3>
-
-            <p className="mt-2 text-sm text-slate-400">
-              Create a project or change your search.
-            </p>
           </div>
-        ) : (
-          <div
-            className={
-              view === "grid"
-                ? "grid gap-4 md:grid-cols-2 xl:grid-cols-3"
-                : "flex flex-col gap-3"
-            }
-          >
-            {filteredProjects.map((project) => (
-              <div
-                key={project.id}
-                className={`group rounded-xl border border-slate-100 bg-white p-5 transition hover:border-sky-200 hover:shadow-md ${
-                  view === "list" ? "flex flex-col gap-4 sm:flex-row sm:items-center" : ""
-                }`}
-              >
-                <div className="flex flex-1 items-start justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="rounded-xl bg-sky-50 p-3 text-sky-600">
-                      <FolderKanban size={21} />
-                    </div>
 
-                    <div>
-                      <h3 className="font-bold text-slate-800">
-                        {project.name}
-                      </h3>
+          {/* STATISTICS */}
+          <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {[
+              {
+                label: "Total Projects",
+                value: total,
+                icon: FolderKanban,
+                color: "bg-sky-50 text-sky-600",
+              },
+              {
+                label: "In Progress",
+                value: ongoing,
+                icon: Clock3,
+                color: "bg-blue-50 text-blue-600",
+              },
+              {
+                label: "Planning",
+                value: planning,
+                icon: CircleDot,
+                color: "bg-amber-50 text-amber-600",
+              },
+              {
+                label: "Completed",
+                value: completed,
+                icon: CheckCircle2,
+                color: "bg-emerald-50 text-emerald-600",
+              },
+            ].map((item) => {
+              const Icon = item.icon;
 
-                      <p className="mt-1 text-xs text-slate-400">
-                        Created {formatDate(project.createdAt)}
-                      </p>
-                    </div>
+              return (
+                <div
+                  key={item.label}
+                  className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm"
+                >
+                  <div className={`inline-flex rounded-xl p-3 ${item.color}`}>
+                    <Icon size={20} />
                   </div>
 
-                  <div className="flex gap-1">
-                    <button
-                      onClick={() => openEditModal(project)}
-                      className="rounded-lg p-2 text-slate-400 hover:bg-sky-50 hover:text-sky-600"
-                      title="Edit project"
-                    >
-                      <Pencil size={16} />
-                    </button>
+                  <p className="mt-5 text-2xl font-bold text-slate-800">
+                    {item.value}
+                  </p>
 
-                    <button
-                      onClick={() => deleteProject(project.id)}
-                      className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-500"
-                      title="Delete project"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
+                  <p className="mt-1 text-sm text-slate-500">
+                    {item.label}
+                  </p>
                 </div>
+              );
+            })}
+          </div>
 
-                <p className="my-5 line-clamp-2 min-h-10 text-sm leading-relaxed text-slate-500">
-                  {project.description || "No description provided."}
+          {/* PROJECT SECTION */}
+          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm md:p-6">
+
+            {/* SECTION HEADER */}
+            <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+              <div>
+                <h2 className="text-lg font-bold text-slate-800">
+                  All Projects
+                </h2>
+
+                <p className="mt-1 text-sm text-slate-400">
+                  Manage and monitor your ongoing work.
                 </p>
+              </div>
 
-                <div className="mb-4 flex flex-wrap gap-2">
-                  <span
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${getStatusStyle(project.status)}`}
-                  >
-                    {project.status}
-                  </span>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <div className="relative">
+                  <Search
+                    size={17}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
 
-                  <span
-                    className={`flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold ${getPriorityStyle(project.priority)}`}
-                  >
-                    <Flag size={12} />
-                    {project.priority}
-                  </span>
-                </div>
-
-                <div className="mb-2 flex items-center justify-between text-xs">
-                  <span className="font-medium text-slate-500">
-                    Progress
-                  </span>
-
-                  <span className="font-bold text-slate-700">
-                    {project.progress}%
-                  </span>
-                </div>
-
-                <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                  <div
-                    className="h-full rounded-full bg-sky-500 transition-all"
-                    style={{ width: `${project.progress}%` }}
+                  <input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search projects..."
+                    className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-sky-400 sm:w-56"
                   />
                 </div>
 
-                <div className="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4 text-xs text-slate-400">
-                  <CalendarDays size={15} />
-                  Deadline: {formatDate(project.deadline)}
+                <div className="flex rounded-xl border border-slate-200 p-1">
+                  <button
+                    onClick={() => setView("grid")}
+                    className={`rounded-lg p-2 ${
+                      view === "grid"
+                        ? "bg-sky-50 text-sky-600"
+                        : "text-slate-400"
+                    }`}
+                    title="Grid view"
+                  >
+                    <LayoutGrid size={18} />
+                  </button>
+
+                  <button
+                    onClick={() => setView("list")}
+                    className={`rounded-lg p-2 ${
+                      view === "list"
+                        ? "bg-sky-50 text-sky-600"
+                        : "text-slate-400"
+                    }`}
+                    title="List view"
+                  >
+                    <List size={18} />
+                  </button>
                 </div>
               </div>
-            ))}
+            </div>
+
+            {/* FILTER */}
+            <div className="mb-6 flex flex-wrap gap-2">
+              {["All", "Planning", "In Progress", "Completed"].map(
+                (item) => (
+                  <button
+                    key={item}
+                    onClick={() => setFilter(item)}
+                    className={`rounded-lg px-4 py-2 text-xs font-semibold transition ${
+                      filter === item
+                        ? "bg-sky-500 text-white"
+                        : "bg-slate-50 text-slate-500 hover:bg-slate-100"
+                    }`}
+                  >
+                    {item}
+                  </button>
+                )
+              )}
+            </div>
+
+            {/* PROJECT LIST */}
+            {filteredProjects.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-200 py-16 text-center">
+                <FolderKanban
+                  size={35}
+                  className="mx-auto mb-3 text-slate-300"
+                />
+
+                <h3 className="font-semibold text-slate-700">
+                  No projects found
+                </h3>
+
+                <p className="mt-2 text-sm text-slate-400">
+                  Create a project or change your search.
+                </p>
+              </div>
+            ) : (
+              <div
+                className={
+                  view === "grid"
+                    ? "grid gap-4 md:grid-cols-2 xl:grid-cols-3"
+                    : "flex flex-col gap-3"
+                }
+              >
+                {filteredProjects.map((project) => (
+                  <div
+                    key={project.id}
+                    className={`group rounded-xl border border-slate-100 bg-white p-5 transition hover:border-sky-200 hover:shadow-md ${
+                      view === "list"
+                        ? "flex flex-col gap-4 sm:flex-row sm:items-center"
+                        : ""
+                    }`}
+                  >
+                    <div className="flex flex-1 items-start justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="rounded-xl bg-sky-50 p-3 text-sky-600">
+                          <FolderKanban size={21} />
+                        </div>
+
+                        <div>
+                          <h3 className="font-bold text-slate-800">
+                            {project.name}
+                          </h3>
+
+                          <p className="mt-1 text-xs text-slate-400">
+                            Created {formatDate(project.createdAt)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex gap-1">
+                        <button
+                          onClick={() => openEditModal(project)}
+                          className="rounded-lg p-2 text-slate-400 hover:bg-sky-50 hover:text-sky-600"
+                          title="Edit project"
+                        >
+                          <Pencil size={16} />
+                        </button>
+
+                        <button
+                          onClick={() => deleteProject(project.id)}
+                          className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-500"
+                          title="Delete project"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </div>
+
+                    <p className="my-5 line-clamp-2 min-h-10 text-sm leading-relaxed text-slate-500">
+                      {project.description || "No description provided."}
+                    </p>
+
+                    <div className="mb-4 flex flex-wrap gap-2">
+                      <span
+                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${getStatusStyle(
+                          project.status
+                        )}`}
+                      >
+                        {project.status}
+                      </span>
+
+                      <span
+                        className={`flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold ${getPriorityStyle(
+                          project.priority
+                        )}`}
+                      >
+                        <Flag size={12} />
+                        {project.priority}
+                      </span>
+                    </div>
+
+                    <div className="mb-2 flex items-center justify-between text-xs">
+                      <span className="font-medium text-slate-500">
+                        Progress
+                      </span>
+
+                      <span className="font-bold text-slate-700">
+                        {project.progress}%
+                      </span>
+                    </div>
+
+                    <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className="h-full rounded-full bg-sky-500 transition-all"
+                        style={{ width: `${project.progress}%` }}
+                      />
+                    </div>
+
+                    <div className="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4 text-xs text-slate-400">
+                      <CalendarDays size={15} />
+                      Deadline: {formatDate(project.deadline)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-        )}
+        </main>
       </div>
 
       {/* MODAL */}
@@ -660,7 +715,6 @@ export default function ProjectsPage() {
           </div>
         </div>
       )}
-
     </div>
   );
 }
